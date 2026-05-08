@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Video Downloader Pro</title>
+
+<style>
+body{
+   margin:0;
+   padding:0;
+   font-family:Arial,sans-serif;
+   background:#0f172a;
+   color:white;
+}
+
+.container{
+   width:90%;
+   max-width:700px;
+   margin:auto;
+   text-align:center;
+   padding-top:100px;
+}
+
+h1{
+   font-size:50px;
+   margin-bottom:10px;
+}
+
+.subtitle{
+   color:#cbd5e1;
+   margin-bottom:40px;
+}
+
+.box{
+   display:flex;
+   gap:10px;
+   justify-content:center;
+   flex-wrap:wrap;
+}
+
+input{
+   flex:1;
+   min-width:250px;
+   padding:18px;
+   border:none;
+   border-radius:12px;
+   font-size:16px;
+}
+
+button{
+   padding:18px 30px;
+   border:none;
+   border-radius:12px;
+   background:#ef4444;
+   color:white;
+   font-weight:bold;
+   cursor:pointer;
+}
+
+button:hover{
+   opacity:0.9;
+}
+
+#result{
+   margin-top:40px;
+}
+
+.download-btn{
+   display:inline-block;
+   margin-top:20px;
+   background:#22c55e;
+   padding:15px 25px;
+   border-radius:10px;
+   color:white;
+   text-decoration:none;
+   font-weight:bold;
+   cursor:pointer;
+}
+
+video{
+   margin-top:20px;
+   border-radius:15px;
+   width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+   <h1>Video Downloader Pro</h1>
+
+   <p class="subtitle">
+       Paste video URL and preview + download
+   </p>
+
+   <div class="box">
+
+       <input type="text" id="url" placeholder="Paste video link here">
+
+       <button onclick="processVideo()">
+           Load Video
+       </button>
+
+   </div>
+
+   <div id="result"></div>
+
+</div>
+
+<script>
+
+// 🔥 TEMPLATE FUNCTION (ti e lidh me backend/API tënd)
+async function fetchVideo(url){
+
+   // ❗ KËTU lidh API-in tënd
+   // p.sh: return await fetch("/api?url=" + url).then(r => r.json());
+
+   return {
+      videoUrl: url // placeholder
+   };
+}
+
+// 🔥 REAL DOWNLOAD FUNCTION
+async function downloadFile(videoUrl){
+
+   const res = await fetch(videoUrl);
+   const blob = await res.blob();
+
+   const blobUrl = window.URL.createObjectURL(blob);
+
+   const a = document.createElement("a");
+   a.href = blobUrl;
+   a.download = "video.mp4";
+
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+
+   window.URL.revokeObjectURL(blobUrl);
+}
+
+// 🔥 MAIN FUNCTION
+async function processVideo(){
+
+   const url = document.getElementById('url').value;
+   const result = document.getElementById('result');
+
+   if(!url){
+      result.innerHTML = "Please enter a URL";
+      return;
+   }
+
+   result.innerHTML = "Loading...";
+
+   try{
+
+      const data = await fetchVideo(url);
+
+      result.innerHTML = `
+         <video controls src="${data.videoUrl}"></video>
+
+         <br>
+
+         <button class="download-btn" onclick="downloadFile('${data.videoUrl}')">
+            Download Video
+         </button>
+      `;
+
+   }catch(err){
+      console.log(err);
+      result.innerHTML = "Error loading video";
+   }
+}
+
+</script>
+
+</body>
+</html>
